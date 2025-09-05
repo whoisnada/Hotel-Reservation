@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจองห้อง</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+</head>
+<body>
+
+<nav class="navbar navbar-inverse">
+    <div class="container-fluid" style="margin-top: 20px;">
+        <div class="navbar-header">
+            <a class="navbar-brand" href="books_range.php">Cxng Hxng</a>
+        </div>
+        <ul class="nav navbar-nav">
+            <li><a href="books_range.php">หน้าหลัก</a></li>
+            <li><a href="books_list.php">จอง</a></li>
+        </ul>
+        <ul class="nav navbar-nav navbar-right">
+            <li><a href="index.php"><span class="glyphicon glyphicon-user"></span> สมัครสมาชิก</a></li>
+            <li><a href="home1.php"><span class="glyphicon glyphicon-log-in"></span> เข้าสู่ระบบ</a></li>
+        </ul>
+    </div>
+</nav>
+
+<br>
+
+<div class="container">
+    <h2>การทำรายการ</h2>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>จัดการ</th>
+                <th>เลขที่ห้อง</th>
+                <th>ประเภท</th>
+                <th>ชื่อผู้จอง</th>
+                <th>เบอร์โทร</th>
+                <th>วันเข้า</th>
+                <th>วันออก</th>
+                <th>จำนวนวัน</th>
+                <th>ราคา/คืน</th>
+                <th>สถานะ</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php
+            $sql = "SELECT * FROM books
+                LEFT JOIN rooms ON books.rmid = rooms.rmid
+                LEFT JOIN roomtype ON rooms.rmtype = roomtype.rmtype
+                WHERE books.bkin BETWEEN '$stdate' AND '$endate' AND books.bkstatus > 0
+                ORDER BY books.bkin ASC, books.bkcust ASC, books.rmid ASC";
+            $result = $conn->query($sql);
+            while ($row = $result->fetch_array()) {
+                $days = (int) date_diff(date_create($row['bkin']), date_create($row['bkout']))->format('%R%a');
+                $sumprice = $days * (int) $row['rmprice'];
+            ?>
+            <tr>
+                <td>
+                    <?php if($row['bkstatus']==1){?>
+                        <a href="javascript:bookstatus('<?php echo $row['rmid']; ?>','<?php echo $row['bkin']; ?>','2')" class="btn btn-success btn-xs">เข้าพัก</a>
+                    <?php }?>
+                </td>
+                <td><?php echo $row['rmid']; ?></td>
+                <td><?php echo $row['tpname']; ?></td>
+                <td><?php echo $row['bkcust']; ?></td>
+                <td><?php echo $row['bktel']; ?></td>
+                <td><?php echo date_format(date_create($row['bkin']), "d/m/y"); ?></td>
+                <td><?php echo date_format(date_create($row['bkout']), "d/m/y"); ?></td>
+                <td align="right"><?php echo $days; ?></td>
+                <td align="right"><?php echo number_format($sumprice, 0); ?></td>
+                <td><?php echo $bookstatus[$row['bkstatus']]; ?></td>
+            </tr>
+            <?php } ?>
+            <tr>
+                <td colspan="10"><a href="books_form.php" class="btn btn-success">+ เพิ่มห้อง</a></td>
+            </tr>
+        </tbody>
+    </table>
+    <script>
+        var vurl = "books_list.php?stdate=<?php echo $stdate; ?>&endate=<?php echo $endate; ?>";
+        function bookstatus(v1, v2, v3) {
+            var v4 = vurl += "&rmid=" + v1 + "&bkin=" + v2 + "&bkstatus=" + v3;
+            window.location.replace(v4);
+        }
+    </script>
+</div>
+
+</body>
+</html>

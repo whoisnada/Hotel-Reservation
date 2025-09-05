@@ -1,0 +1,9 @@
+CREATE TABLE `books` (
+  `bkdate` date NOT NULL,
+  `rmid` varchar(10) COLLATE utf8_unicode_ci NOT NULL,
+  `bkin` date NOT NULL,
+  `bkout` date NOT NULL,
+  `bkcust` varchar(200) COLLATE utf8_unicode_ci NOT NULL,
+  `bktel` varchar(10) COLLATE utf8_unicode_ci NOT NULL,
+  `bkstatus` tinyint(4) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
